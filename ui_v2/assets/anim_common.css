@@ -1,0 +1,101 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* ══════════════════════════════════════════════════════════════
+   ui_v2/assets/anim_common.css — StyleKit 动画公共库（2026-08-12 #156）
+   2026-08-18 ★Claude Style 浅色适配：行情条/轮播/shimmer 从深蓝黑改为白底暖边
+   一致性规范（全站统一）：
+   · 缓动：入场/数字用 cubic-bezier(0.16,1,0.3,1)（expo-out），hover 用 cubic-bezier(0.33,1,0.68,1)
+   · 时长节奏：微交互 200ms / 入场 500ms / 数字滚动 2s / 常驻 2s
+   · 全部带 prefers-reduced-motion 降级（用户减少动效时禁用）
+   · 动画只增强不干扰数据读取（数字滚动仅首次加载）
+   用法：<link rel="stylesheet" href="/v2/assets/anim_common.css">
+   ══════════════════════════════════════════════════════════════ */
+
+/* 1) 数字滚动（counter-roll：0-9 垂直滚动至目标值）——KPI/统计数字
+   用法：counterRoll(el, val, {decimals, suffix}) 见 timing_dash.html */
+@keyframes anim-counter-roll {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(var(--counter-target, -9) * -1em)); }
+}
+.anim-counter-container{display:inline-flex;overflow:hidden;height:1em;line-height:1;
+  font-variant-numeric:tabular-nums}
+.anim-counter-column{display:flex;flex-direction:column}
+.anim-counter-column span{height:1em;display:flex;align-items:center;justify-content:center}
+.anim-counter-digit{will-change:transform;
+  animation:anim-counter-roll 2s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay:calc(var(--digit-index,0)*150ms)}
+
+/* 2) 子元素错开入场（stagger-children：列表/卡片网格依次上滑淡入）
+   用法：父级 .anim-stagger，子级内联 style="--stagger-index:N"（可覆盖 --stagger-delay） */
+@keyframes anim-stagger-fade-in{
+  from{opacity:0;transform:translateY(15px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.anim-stagger>*{will-change:transform,opacity;opacity:0;
+  animation:anim-stagger-fade-in 500ms cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay:calc(var(--stagger-index,0)*var(--stagger-delay,75ms))}
+
+/* 3) 悬浮抬升（hover-lift：卡片 hover 上移+阴影加深） */
+.anim-hover-lift{will-change:transform,box-shadow;
+  transition:transform 200ms cubic-bezier(0.33,1,0.68,1),
+             box-shadow 200ms cubic-bezier(0.33,1,0.68,1)}
+.anim-hover-lift:hover{transform:translateY(-4px);
+  box-shadow:0 12px 20px -8px rgba(38,38,36,.10),0 4px 6px -4px rgba(38,38,36,.08)}
+
+/* 4) 微光扫过（shimmer：加载占位，浅色暖灰） */
+@keyframes anim-shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+.anim-shimmer{background:linear-gradient(90deg,#EFEEE8 25%,#FAF9F5 37%,#EFEEE8 63%);
+  background-size:200% 100%;animation:anim-shimmer 2s linear infinite;border-radius:.5rem}
+
+/* 5) 脉冲光环（pulse-ring：状态指示呼吸灯——绿=正常/琥珀=预警，哑光浅色） */
+@keyframes anim-pulse-ring{
+  0%{box-shadow:0 0 0 0 rgba(47,125,79,.40)}
+  70%{box-shadow:0 0 0 9px rgba(47,125,79,0)}
+  100%{box-shadow:0 0 0 0 rgba(47,125,79,0)}
+}
+.anim-pulse-ring{width:9px;height:9px;border-radius:50%;background:var(--green,#2F7D4F);
+  animation:anim-pulse-ring 2s ease-out infinite;display:inline-block}
+@keyframes anim-pulse-ring-amber{
+  0%{box-shadow:0 0 0 0 rgba(183,121,31,.40)}
+  70%{box-shadow:0 0 0 9px rgba(183,121,31,0)}
+  100%{box-shadow:0 0 0 0 rgba(183,121,31,0)}
+}
+.anim-pulse-ring.amber{background:var(--amber,#B7791F);animation:anim-pulse-ring-amber 2s ease-out infinite}
+
+/* 6) 区块淡入上滑（fade-in-up：主区块入场，.d1/.d2/.d3 递进延迟） */
+@keyframes anim-fade-in-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.anim-fade-in-up{animation:anim-fade-in-up 600ms cubic-bezier(0.16,1,0.3,1) both}
+.anim-fade-in-up.d1{animation-delay:80ms}.anim-fade-in-up.d2{animation-delay:160ms}
+.anim-fade-in-up.d3{animation-delay:240ms}
+
+/* 动画降级（用户偏好减少动效时全部禁用） */
+@media (prefers-reduced-motion: reduce){
+  .anim-counter-digit,.anim-stagger>*,.anim-shimmer,.anim-pulse-ring,.anim-fade-in-up{
+    animation:none!important;opacity:1!important;transform:none!important}
+  .anim-hover-lift{transition:none!important}
+}
+
+/* ═══════════ #166 动态行情条（live_ticker）——Claude 浅色：白底暖边 ═══════════
+   用户需求：文字一直在动，像金融系统——顶部滚动行情 + 信息轮播 */
+.lt-bar{overflow:hidden;white-space:nowrap;background:#FFFFFF;border:1px solid var(--line,#E8E6DF);border-radius:10px;
+  padding:9px 0;margin-bottom:14px;position:relative;box-shadow:0 1px 2px rgba(38,38,36,.04)}
+.lt-track{display:inline-block;white-space:nowrap;animation:lt-scroll 14s linear infinite;will-change:transform}
+.lt-bar:hover .lt-track{animation-play-state:paused}
+@keyframes lt-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.lt-item{display:inline-flex;align-items:center;gap:5px;margin:0 18px;font-size:12px;color:var(--muted,#6E6D66)}
+.lt-item b{color:var(--ink2,#3D3D3A);font-weight:600}
+.lt-val{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink,#262624)}
+.lt-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.lt-msg .lt-val{color:var(--blue,#2D6CDF)!important;font-weight:500}
+
+/* 动态信息轮播（5s/条 切换 + 淡入） */
+.lt-rotator{background:#FFFFFF;border:1px solid var(--line,#E8E6DF);border-radius:12px;
+  padding:10px 16px;font-size:12px;color:var(--ink2,#3D3D3A);margin-bottom:14px;min-height:38px;
+  display:flex;align-items:center;gap:8px;overflow:hidden;box-shadow:0 1px 2px rgba(38,38,36,.04)}
+.lt-rot-cat{font-weight:700;flex-shrink:0;color:var(--accent2,#C15F3C)}
+.lt-rot-msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:lt-fade .6s ease}
+@keyframes lt-fade{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+@media (prefers-reduced-motion: reduce){.lt-track{animation:none}.lt-rot-msg{animation:none}}
+
+/* #166 v2 彭博分隔符（闪烁竖线，暖灰） */
+.lt-sep{color:#C9C6BC;font-size:10px;margin:0 2px;animation:lt-blink 1s steps(2) infinite}
+@keyframes lt-blink{0%,100%{opacity:1}50%{opacity:.15}}

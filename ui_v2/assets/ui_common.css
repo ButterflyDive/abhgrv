@@ -1,0 +1,116 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/* ui_v2/assets/ui_common.css — 主 UI 统一导航条 + 公共样式（任务包 G U1-5，2026-08-10 总指导）
+ * 2026-08-18 ★Claude Style：全站设计 token 切换为 Claude.ai 浅色奶油风
+ *   · 配色：暖象牙底 #FAF9F5 + 白卡片 + 陶土橘 #D97757 强调（替代深蓝紫）
+ *   · 字体：除英文外全部思源宋体（Source Han Serif）——
+ *     中文/数字 → 思源宋体（数字天然等宽，表格对齐不破）；
+ *     英文字母 → 无衬线 Helvetica Neue（正文）/ Lora（标题），保持 Claude 西文观感。
+ *     实现：unicode-range 数字专用 @font-face，放在西文字体之前截走数字字形。
+ *   · --navy/--navy2/--gold/--green/--red 等旧别名重新映射到新色板，
+ *     页面里 var(--navy)/var(--navy2) 的旧用法自动跟随，无需逐处改。
+ * 各页面生成器 <link rel="stylesheet" href="/v2/assets/ui_common.css">
+ */
+
+/* ── 数字字形分流：0-9（及金融符号 +-.%,）→ 思源宋体，西文字母不受影响 ──
+ * 实现说明（踩坑记录）：Chrome 对「仅 local() 来源」的 unicode-range @font-face
+ * 在混合字体栈中不可靠（实测跳过前面的候选落到 Helvetica/STSong），因此数字面
+ * 使用自托管子集字体 dsq-digits.woff2（从本机 SourceHanSerif-VF 提取，15 字形，
+ * 保留 wght 变量轴 → 100-900 全字重真实渲染），url() 优先 + local() 兜底。
+ * 子集来源：~/Library/Fonts/SourceHanSerif-VF.otf.ttc（fontTools subset 生成）。 */
+@font-face { font-family:'DSQ Digits Sans';  src: url('/v2/assets/fonts/dsq-digits.woff2') format('woff2'), local('Source Han Serif SC'); unicode-range: U+002B, U+002D, U+002E, U+0025, U+002C, U+0030-0039; font-weight: 100 900; }
+@font-face { font-family:'DSQ Digits Serif'; src: url('/v2/assets/fonts/dsq-digits.woff2') format('woff2'), local('Source Han Serif SC'); unicode-range: U+002B, U+002D, U+002E, U+0025, U+002C, U+0030-0039; font-weight: 100 900; }
+:root {
+  /* ── Claude.ai 浅色色板 ── */
+  --bg:#FAF9F5;            /* 画布 · 暖象牙 */
+  --bg2:#F5F4F0;           /* 抬升面 · 侧栏底 */
+  --bg3:#EFEEE8;           /* 悬停/凹陷井 */
+  --card:#FFFFFF;          /* 卡片 */
+  --ink:#262624;           /* 主文字 · Claude 暖近黑 */
+  --ink2:#3D3D3A;          /* 次级文字 */
+  --muted:#6E6D66;         /* 弱化文字 */
+  --faint:#8F8E87;         /* 三级文字/占位 */
+  --line:#E8E6DF;          /* 发丝边框 */
+  --line2:#D9D6CD;         /* 强边框/分隔 */
+  --accent:#D97757;        /* 陶土橘 · Claude 品牌色 */
+  --accent2:#C15F3C;       /* hover/加深 */
+  --accent3:#A84F2E;       /* 按压/强调字 */
+  --accent-soft:rgba(217,119,87,.10);
+  --red:#D1493C;           /* A股涨/高风险（哑光暖红，非霓虹） */
+  --red-soft:rgba(209,73,60,.10);
+  --green:#2F7D4F;         /* A股跌/通过（哑光鼠尾草绿） */
+  --green-soft:rgba(47,125,79,.12);
+  --amber:#B7791F;         /* 预警（哑光芥末） */
+  --amber-soft:rgba(183,121,31,.12);
+  --blue:#2D6CDF;          /* 信息类（少用） */
+  --blue-soft:rgba(45,108,223,.10);
+
+  /* ── 旧别名（兼容既有 var() 用法，自动跟随新色板） ── */
+  --navy:var(--ink);       /* 原 #f4f4f5 浅色文字 → 深墨 */
+  --navy2:var(--accent);   /* 原 #5e6ad2 靛蓝强调 → 陶土橘 */
+  --gold:var(--amber);
+  --green2:var(--green);
+  --bg-dark:var(--bg);
+
+  /* ── StyleKit 设计 token：缓动/圆角/阴影统一（Claude 风：大圆角 + 暖灰柔和阴影） ── */
+  --ease-out: cubic-bezier(0.16,1,0.3,1);       /* expo-out：入场/数字滚动 */
+  --ease-hover: cubic-bezier(0.33,1,0.68,1);    /* hover 微交互 */
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px;     /* 圆角三档（Claude 风格偏大） */
+  --shadow-card: 0 1px 2px rgba(38,38,36,.04), 0 1px 3px rgba(38,38,36,.06);
+  --shadow-hover: 0 12px 28px -10px rgba(38,38,36,.12), 0 4px 10px -6px rgba(38,38,36,.08);
+  --shadow-main: 0 8px 30px -12px rgba(217,119,87,.35);
+
+  /* ── 字体：★2026-08-18 除英文外全部思源宋体（Source Han Serif）
+       数字 → DSQ Digits 面（思源宋体，天然等宽）；中文 → 思源宋体；
+       英文字母 → Helvetica Neue（正文）/ Lora（标题） ── */
+  --font-serif: "DSQ Digits Serif","Lora","Source Han Serif SC","Source Han Serif CN","Noto Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,"Times New Roman",serif;
+  --font-sans: "DSQ Digits Sans","Helvetica Neue","Source Han Serif SC","Source Han Serif CN","Noto Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun","PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,"Segoe UI",sans-serif;
+  --font-num: "DSQ Digits Sans","Helvetica Neue","Source Han Serif SC","Source Han Serif CN","Noto Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun","PingFang SC","Segoe UI",sans-serif;
+}
+.lw-nav {
+  position:sticky; top:0; z-index:999;
+  display:flex; align-items:center; gap:14px;
+  background:rgba(255,255,255,.92);
+  color:var(--ink); padding:8px 18px; border-radius:14px; margin-bottom:14px;
+  border:1px solid var(--line);
+  font-size:13px; box-shadow:0 2px 10px rgba(38,38,36,.06);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.lw-nav .lw-logo { font-weight:700; font-size:14px; color:var(--ink); text-decoration:none; letter-spacing:.5px; }
+.lw-nav .lw-logo b { color:var(--accent3); }
+.lw-nav .lw-page { font-size:13px; opacity:.92; color:var(--ink2); }
+.lw-nav .lw-sp { flex:1; }
+.lw-nav .lw-date { font-size:12px; color:var(--muted); }
+.lw-nav a.lw-home {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:12px; color:#ffffff; text-decoration:none; font-weight:600;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:1px solid rgba(255,255,255,.25); border-radius:14px; padding:3px 12px;
+  box-shadow:0 1px 4px rgba(217,119,87,.25);
+  transition:transform .15s, box-shadow .15s, filter .15s;
+}
+.lw-nav a.lw-home:hover { transform:translateY(-1px); box-shadow:0 3px 8px rgba(217,119,87,.35); filter:brightness(1.05); }
+.lw-nav a.lw-home:active { transform:translateY(0); }
+.lw-nav .lw-badge {
+  font-size:10px; padding:1px 7px; border-radius:10px;
+  background:var(--accent-soft); color:var(--accent3);
+}
+.lw-tip {
+  font-size:12px; color:var(--muted); background:var(--card);
+  border:1px dashed var(--line2); border-radius:10px; padding:6px 10px; margin:8px 0;
+  line-height:1.7;
+}
+/* ★P-6 统一空态（2026-08-11 AI-1）：各页无数据时显示，生成器直接复用
+ * 用法：<div class="lw-empty"><b>暂无XX</b>说明文字（如：数据收盘后 17:35 自动更新）</div>
+ */
+.lw-empty {
+  text-align:center; padding:34px 16px; margin:12px 0;
+  background:var(--card); border:1px dashed var(--line2); border-radius:14px;
+  color:var(--muted); font-size:13px; line-height:1.9;
+}
+.lw-empty b { color:var(--ink); font-size:14px; display:block; margin-bottom:4px; font-family:var(--font-serif); }
+.lw-empty .lw-go { margin-top:8px; font-size:12px; color:var(--accent); }
+.lw-empty .lw-go a { color:var(--accent); text-decoration:none; border-bottom:1px dashed var(--accent); }
+@media (max-width:720px) {
+  .lw-nav { flex-wrap:wrap; gap:6px; padding:6px 10px; }
+  .lw-nav .lw-date { width:100%; }
+}

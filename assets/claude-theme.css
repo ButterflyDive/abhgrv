@@ -1,0 +1,251 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/* ============================================================================
+ * DSHQuant · Claude-style theme layer for DeepSeek Harness
+ * ----------------------------------------------------------------------------
+ * 目标：把 Harness Web GUI 的视觉语言改造成 Claude.ai 风格——
+ *   · 暖色调画布（奶油色 / 暖灰分层），珊瑚橙品牌色（Claude terracotta）
+ *   · 暖色边框、柔和阴影、更大圆角、克制的动效
+ *
+ * 原理：DSH 前端是「静态色板 --dsw-static-* → 语义别名 --dsw-alias-* →
+ *       组件 CSS」三层 token 结构。本文件在 body / body[data-ds-dark-theme]
+ *       上整体重映射色板与别名，所有组件自动跟随换肤，无需改组件代码。
+ *
+ * 注入方式：由 scripts/sync-claude-theme.sh 把本文件以 <style> 形式注入到
+ *       前端 dist 的 index.html 的 </body> 前（文档顺序最后 → 层叠优先于
+ *       运行时注入到 <head> 的插件样式）。改完本文件后重新运行 sync 脚本，
+ *       再刷新浏览器即可。
+ * ========================================================================== */
+
+/* ============================= 浅色主题 ============================= */
+body {
+  /* ---- 暖中性色板（neutral-bluish → Claude 暖灰/奶油） ---- */
+  --dsw-static-neutral-bluish-00: #fdfcfa;    /* 近白（悬浮/浮起填充） */
+  --dsw-static-neutral-bluish-50: #f5f4ef;    /* 面板 */
+  --dsw-static-neutral-bluish-60: #f0eee6;    /* 模块平台 / 提示 */
+  --dsw-static-neutral-bluish-75: #e8e6df;    /* hover 填充 */
+  --dsw-static-neutral-bluish-100: #e5e1d7;   /* 引用 / 幽灵按钮激活 */
+  --dsw-static-neutral-bluish-150: #ddd9ce;   /* 遮罩层 */
+  --dsw-static-neutral-bluish-200: #d3cec1;   /* 暗标签 */
+  --dsw-static-neutral-bluish-300: #c0bbae;
+  --dsw-static-neutral-bluish-400: #a29d90;   /* 说明文字 */
+  --dsw-static-neutral-bluish-500: #8a8578;
+  --dsw-static-neutral-bluish-600: #6e6a5e;   /* 三级文字 */
+  --dsw-static-neutral-bluish-700: #57544a;   /* 二级文字 */
+  --dsw-static-neutral-bluish-750: #45423a;
+  --dsw-static-neutral-bluish-800: #3d3a33;   /* toast */
+  --dsw-static-neutral-bluish-850: #33312c;   /* tooltip */
+  --dsw-static-neutral-bluish-875: #2b2925;
+  --dsw-static-neutral-bluish-900: #262522;
+  --dsw-static-neutral-bluish-950: #1f1e1c;
+  --dsw-static-neutral-bluish-1000: #3d3929;  /* 主文字 / 品牌（暖深棕） */
+
+  /* ---- 珊瑚橙品牌色板（deepseek 蓝 → Claude terracotta） ---- */
+  --dsw-static-deepseek-50: #fbf0eb;
+  --dsw-static-deepseek-100: #f5ddd2;
+  --dsw-static-deepseek-200: #ecc4b2;
+  --dsw-static-deepseek-300: #dfa488;
+  --dsw-static-deepseek-400: #d5855f;
+  --dsw-static-deepseek-450: #d97757;         /* Claude 品牌橙 */
+  --dsw-static-deepseek-500: #c96442;         /* 主操作色 */
+  --dsw-static-deepseek-600: #b2502e;
+  --dsw-static-deepseek-700-delete: #8f3e25;
+  --dsw-static-deepseek-800: #6e2f1d;
+  --dsw-static-deepseek-900: #4a2117;
+
+  /* ---- 纯灰 → 暖灰（滚动条等） ---- */
+  --dsw-static-neutral-00: #ffffff;
+  --dsw-static-neutral-50: #fafaf8;
+  --dsw-static-neutral-100: #f5f4f0;
+  --dsw-static-neutral-150: #ebeae5;
+  --dsw-static-neutral-200: #e2e0da;
+  --dsw-static-neutral-250: #d9d7d0;
+  --dsw-static-neutral-300: #c9c7c0;
+  --dsw-static-neutral-400: #a6a49d;
+  --dsw-static-neutral-500: #8b8983;
+  --dsw-static-neutral-550: #76746e;
+  --dsw-static-neutral-600: #5f5d58;
+  --dsw-static-neutral-700: #484743;
+  --dsw-static-neutral-800: #33322f;
+  --dsw-static-neutral-850: #2a2926;
+  --dsw-static-neutral-900: #1c1b1a;
+  --dsw-static-neutral-1000: #000000;
+
+  /* ---- 语义别名：背景分层（Claude 奶油画布 + 递进暖面板） ---- */
+  --dsw-alias-bg-base: #faf9f5;               /* 画布 */
+  --dsw-alias-bg-layer-1: #f5f4ef;
+  --dsw-alias-bg-layer-2: #f0eee6;
+  --dsw-alias-bg-layer-3: #ebe8df;
+  --dsw-alias-bg-module-platform: #f0eee6;
+  --dsw-alias-bg-multi-select: #f0eee6;
+
+  /* ---- 语义别名：暖色边框 ---- */
+  --dsw-alias-border-l1: rgba(61, 57, 41, .06);
+  --dsw-alias-border-l2-darkmode-thin: rgba(61, 57, 41, .10);
+  --dsw-alias-border-l2: rgba(61, 57, 41, .10);
+  --dsw-alias-border-l3: rgba(61, 57, 41, .14);
+  --dsw-alias-border-l4: rgba(61, 57, 41, .18);
+
+  /* ---- 语义别名：品牌 / 按钮（珊瑚橙主按钮） ---- */
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #c96442;
+  --dsw-alias-button-primary-fill: #c96442;
+  --dsw-alias-button-primary-hover: #b2502e;
+  --dsw-alias-button-primary-dimmed: #f5ddd2;
+  --dsw-alias-button-info-fill: #c96442;
+  --dsw-alias-button-info-hover: #b2502e;
+  --dsw-alias-button-tool-bar-fill: rgba(61, 57, 41, .50);
+  --dsw-alias-button-tool-bar-hover: rgba(61, 57, 41, .62);
+  --dsw-alias-button-tool-bar-fill-invisible: rgba(61, 57, 41, .34);
+
+  /* ---- 语义别名：交互态（暖色半透明） ---- */
+  --dsw-alias-interactive-bg-active: rgba(61, 57, 41, .10);
+  --dsw-alias-interactive-bg-hover: rgba(61, 57, 41, .06);
+  --dsw-alias-interactive-bg-hover-accent: rgba(61, 57, 41, .12);
+  --dsw-alias-interactive-bg-hover-solid: #e8e6df;
+  --dsw-alias-label-primary-bluish: #3d3929;
+
+  /* ---- 专用 token：Claude 细节 ---- */
+  --dsw-specific-bubble: #f5f1ea;                     /* 用户气泡：暖米色 */
+  --dsw-specific-bubble-highlight: #e9e2d6;
+  --dsw-specific-sidebar-fill: #f0eee6;               /* 侧栏：Claude 暖面板 */
+  --dsw-specific-sidebar-nav-item-active-accent: #f5ddd2;
+  --dsw-specific-input-major: #fdfcfa;                /* 输入卡片：暖白 */
+
+  /* ---- 阴影：柔和暖影 ---- */
+  --dsw-shadow-lv1: 0 1px 2px rgba(61, 57, 41, .05);
+  --dsw-shadow-lv2: 0 2px 4px rgba(61, 57, 41, .04), 0 8px 24px rgba(61, 57, 41, .08);
+  --dsw-shadow-lv3: 0 4px 8px rgba(61, 57, 41, .05), 0 16px 48px rgba(61, 57, 41, .14);
+}
+
+/* ============================= 深色主题 ============================= */
+body[data-ds-dark-theme] {
+  /* ---- 暖黑分层（Claude dark：画布 #262624，面板递进） ---- */
+  --dsw-static-neutral-bluish-00: #262624;
+  --dsw-static-neutral-bluish-50: #f0eee6;    /* 主文字（暖白） */
+  --dsw-static-neutral-bluish-100: #c9c5bc;
+  --dsw-static-neutral-bluish-150: #b4b0a6;
+  --dsw-static-neutral-bluish-200: #8e8a80;
+  --dsw-static-neutral-bluish-300: #a5a193;   /* 二级文字 */
+  --dsw-static-neutral-bluish-400: #8a8578;   /* 三级/说明文字 */
+  --dsw-static-neutral-bluish-500: #6e6a5e;
+  --dsw-static-neutral-bluish-600: #57544a;
+  --dsw-static-neutral-bluish-700: #4a4741;
+  --dsw-static-neutral-bluish-750: #45423a;
+  --dsw-static-neutral-bluish-800: #3d3a37;   /* 第三层面板 */
+  --dsw-static-neutral-bluish-850: #343331;   /* 第二层面板 / 输入 */
+  --dsw-static-neutral-bluish-875: #2e2d2b;   /* 第一层面板 */
+  --dsw-static-neutral-bluish-900: #262624;   /* 代码块 */
+  --dsw-static-neutral-bluish-950: #262624;   /* 画布 */
+  --dsw-static-neutral-bluish-1000: #faf9f5;  /* 主按钮上的前景文字 */
+
+  /* ---- 珊瑚橙（深色版） ---- */
+  --dsw-static-deepseek-50: #fbf0eb;
+  --dsw-static-deepseek-100: #f5ddd2;
+  --dsw-static-deepseek-200: #ecc4b2;
+  --dsw-static-deepseek-300: #e7b09a;
+  --dsw-static-deepseek-400: #f0a48f;
+  --dsw-static-deepseek-450: #e8826a;         /* Claude 深色品牌橙 */
+  --dsw-static-deepseek-500: #da7756;         /* 深色主操作色 */
+  --dsw-static-deepseek-600: #c96442;
+  --dsw-static-deepseek-700-delete: #a24f2f;
+  --dsw-static-deepseek-800: #7a3b28;
+  --dsw-static-deepseek-900: #57291c;
+
+  /* ---- 纯灰 → 暖灰 ---- */
+  --dsw-static-neutral-00: #ffffff;
+  --dsw-static-neutral-50: #fafaf8;
+  --dsw-static-neutral-100: #f5f4f0;
+  --dsw-static-neutral-150: #ebeae5;
+  --dsw-static-neutral-200: #e2e0da;
+  --dsw-static-neutral-250: #d9d7d0;
+  --dsw-static-neutral-300: #c9c7c0;
+  --dsw-static-neutral-400: #a6a49d;
+  --dsw-static-neutral-500: #8b8983;
+  --dsw-static-neutral-550: #76746e;
+  --dsw-static-neutral-600: #5f5d58;
+  --dsw-static-neutral-700: #484743;
+  --dsw-static-neutral-800: #33322f;
+  --dsw-static-neutral-850: #2a2926;
+  --dsw-static-neutral-900: #1c1b1a;
+  --dsw-static-neutral-1000: #000000;
+
+  /* ---- 语义别名 ---- */
+  --dsw-alias-bg-base: #262624;
+  --dsw-alias-bg-layer-1: #2e2d2b;
+  --dsw-alias-bg-layer-2: #343331;
+  --dsw-alias-bg-layer-3: #3d3a37;
+  --dsw-alias-bg-module-platform: #3d3a37;
+  --dsw-alias-bg-multi-select: #2e2d2b;
+  --dsw-alias-bg-overlay: #4a4741;
+  --dsw-alias-border-l1: rgba(255, 255, 255, .07);
+  --dsw-alias-border-l2-darkmode-thin: rgba(255, 255, 255, .08);
+  --dsw-alias-border-l2: rgba(255, 255, 255, .11);
+  --dsw-alias-border-l3: rgba(255, 255, 255, .15);
+  --dsw-alias-border-l4: rgba(255, 255, 255, .19);
+
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #e8826a;
+  --dsw-alias-button-primary-fill: #da7756;
+  --dsw-alias-button-primary-hover: #c96442;
+  --dsw-alias-button-primary-dimmed: #7a3b28;
+  --dsw-alias-button-info-fill: #e8826a;
+  --dsw-alias-button-info-hover: #da7756;
+
+  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, .13);
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, .07);
+  --dsw-alias-interactive-bg-hover-accent: rgba(255, 255, 255, .22);
+  --dsw-alias-interactive-bg-hover-solid: #3d3a37;
+
+  /* ---- 专用 token ---- */
+  --dsw-specific-bubble: #343331;
+  --dsw-specific-bubble-highlight: #45423a;
+  --dsw-specific-sidebar-fill: #1f1e1d;               /* 侧栏比画布更深 */
+  --dsw-specific-sidebar-nav-item-active-accent: #45423a;
+  --dsw-specific-input-major: #2e2d2b;
+
+  /* ---- 阴影 ---- */
+  --dsw-shadow-lv1: 0 1px 2px rgba(0, 0, 0, .30);
+  --dsw-shadow-lv2: 0 2px 4px rgba(0, 0, 0, .25), 0 10px 30px rgba(0, 0, 0, .45);
+  --dsw-shadow-lv3: 0 4px 8px rgba(0, 0, 0, .30), 0 20px 60px rgba(0, 0, 0, .60);
+}
+
+/* ======================= 组件级 Claude 细节 ======================= */
+
+/* 输入卡片（composer）：聚焦时珊瑚描边 + 柔和浮起 */
+[data-composer-card]:focus-within {
+  box-shadow: 0 0 0 1px var(--dsw-static-deepseek-500), var(--dsw-shadow-lv2);
+}
+body[data-ds-dark-theme] [data-composer-card]:focus-within {
+  box-shadow: 0 0 0 1px var(--dsw-static-deepseek-450), var(--dsw-shadow-lv2);
+}
+
+/* 全局键盘聚焦环 → 珊瑚橙 */
+:focus-visible {
+  outline-color: var(--dsw-static-deepseek-500);
+}
+
+/* 文本选区 → 珊瑚暖色 */
+::selection {
+  background: rgba(201, 100, 66, .18);
+}
+body[data-ds-dark-theme] ::selection {
+  background: rgba(232, 130, 106, .32);
+}
+
+/* 启动屏 wordmark：衬线 + 珊瑚（Claude 式品牌字标） */
+._wordmark_9gj4p_20 {
+  font-family: Georgia, 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--dsw-static-deepseek-500);
+}
+
+/* 主题切换平滑过渡（只作用于 body 层，避免全局动效） */
+body {
+  transition: background-color .2s ease, color .2s ease;
+}
+
+/* 文字渲染优化 */
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
